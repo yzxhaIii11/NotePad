@@ -1,34 +1,47 @@
-# Gradle files
-.gradle/
-build/
 
-# Local configuration file (sdk path, etc)
+# ==========================================
+# NotePad - Android Studio Project
+# Java + XML + SQLite
+# ==========================================
+
+# 1. Gradle caches and build outputs
+.gradle/
+.kotlin/
+**/build/
+
+# 2. Local environment configuration
 local.properties
 
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
+# 3. Android Studio / IntelliJ IDEA
+.idea/
+*.iml
 captures/
-.externalNativeBuild/
-.cxx/
-*.aab
+
+# 4. Generated Android packages
 *.apk
+*.aab
 output-metadata.json
 
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
+# 5. Native build files
+.externalNativeBuild/
+.cxx/
 
-# Keystore files
+# 6. Log and profiling files
+*.log
+*.hprof
+
+# 7. Signing keys
 *.jks
 *.keystore
 
-# Google Services (e.g. APIs or Firebase)
+# 8. Google Services configuration
 google-services.json
 
-# Android Profiling
-*.hprof
+# 9. Operating system files
+.DS_Store
+Thumbs.db
+
+# 10. Temporary and backup files
+*.tmp
+*.bak
+*~
