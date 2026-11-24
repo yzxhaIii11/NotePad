@@ -118,15 +118,28 @@ public class NotePadProviderTest extends ProviderTestCase2<NotePadProvider> {
          * created in super.setUp(), gets the DatabaseOpenHelper for the provider, and gets
          * a database object from the helper.
          */
-        mDb = getProvider().getOpenHelperForTest().getWritableDatabase();
+        mDb = openEmptyFixture(getProvider());
     }
 
-    /*
-     *  This method is called after each test method, to clean up the current fixture. Since
-     *  this sample test case runs in an isolated context, no cleanup is necessary.
-     */
+    static SQLiteDatabase openEmptyFixture(NotePadProvider provider) {
+        SQLiteDatabase database = provider.getOpenHelperForTest().getWritableDatabase();
+        if (!new java.io.File(database.getPath()).getName().equals("test.note_pad.db")) {
+            throw new AssertionError("Expected the isolated ProviderTestCase2 database");
+        }
+        database.beginTransaction();
+        try {
+            database.delete(NotePad.Notes.TABLE_NAME, null, null);
+            database.delete(NotePad.Courses.TABLE, null, null);
+            database.setTransactionSuccessful();
+        } finally {
+            database.endTransaction();
+        }
+        return database;
+    }
+
     @Override
     protected void tearDown() throws Exception {
+        getProvider().getOpenHelperForTest().close();
         super.tearDown();
     }
 

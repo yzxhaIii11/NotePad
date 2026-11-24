@@ -13,31 +13,78 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-
 <resources>
-    <string name="app_name">NotePad</string>
-    <string name="live_folder_name">Notes</string>
+    <string name="app_name">StudyNote</string>
+    <string name="live_folder_name">笔记</string>
+    <string name="menu_add">新建笔记</string>
+    <string name="menu_save">保存</string>
+    <string name="menu_delete">删除</string>
+    <string name="menu_open">打开</string>
+    <string name="menu_revert">撤回本次未保存的修改</string>
+    <string name="menu_copy">复制正文</string>
+    <string name="menu_paste">从剪贴板新建</string>
+    <string name="title_edit_title">修改标题</string>
+    <string name="title_create">新建笔记</string>
+    <string name="edit_note">编辑笔记</string>
+    <string name="more">更多</string>
+    <string name="back">返回</string>
+    <string name="cancel">取消</string>
+    <string name="close">关闭</string>
+    <string name="loading">正在加载笔记…</string>
+    <string name="load_error">加载失败，请重试。</string>
+    <string name="save_error">保存失败，请重试。输入仍在当前页面。</string>
+    <string name="delete_error">删除失败，请重试。</string>
+    <string name="note_missing">这篇笔记已被删除。</string>
+    <string name="note_copied">已复制正文。</string>
+    <string name="clipboard_empty">剪贴板没有可粘贴的内容。</string>
+    <string name="untitled_note">无标题</string>
+    <string name="note_title_hint">笔记标题</string>
+    <string name="note_body_hint">写下课堂要点</string>
+    <string name="note_modified">修改于 %1$s</string>
+    <string name="unknown_modified">修改时间未知</string>
+    <string name="no_notes">还没有笔记，点击「新建笔记」开始记录。</string>
+    <string name="search_hint">搜索标题或正文</string>
+    <string name="clear_search">清空</string>
+    <string name="no_matches">没有符合当前条件的笔记。</string>
+    <string name="delete_note">删除笔记</string>
+    <string name="delete_note_message">这篇笔记及关联的复习记录将被删除。</string>
 
-    <string name="title_edit_title">Note title:</string>
-    <string name="title_create">New note</string>
-    <string name="title_edit">Edit: %1$s</string>
-    <string name="title_notes_list">Notes</string>
+    <string name="all_courses">全部课程</string>
+    <string name="unfiled">未分类</string>
+    <string name="choose_course">选择课程</string>
+    <string name="filter_label">%1$s ▾</string>
+    <string name="editor_course_label">课程 · %1$s ▾</string>
+    <string name="manage_courses">管理课程</string>
+    <string name="no_courses">还没有课程。</string>
+    <string name="new_course">新建课程</string>
+    <string name="rename_course">重命名课程</string>
+    <string name="delete_course">删除课程</string>
+    <string name="delete_course_message">删除「%1$s」后，其中的笔记会回到未分类。</string>
+    <string name="course_name">课程名称</string>
+    <string name="course_name_required">请输入课程名称</string>
+    <string name="course_name_duplicate">已有同名课程</string>
 
-    <string name="menu_add">New note</string>
-    <string name="menu_save">Save</string>
-    <string name="menu_delete">Delete</string>
-    <string name="menu_open">Open</string>
-    <string name="menu_revert">Revert changes</string>
-    <string name="menu_copy">Copy</string>
-    <string name="menu_paste">Paste</string>
-
-    <string name="button_ok">OK</string>
-    <string name="text_title">Title:</string>
-
-    <string name="resolve_edit">Edit note</string>
-    <string name="resolve_title">Edit title</string>
-
-    <string name="error_title">Error</string>
-    <string name="error_message">Error loading note</string>
-    <string name="nothing_to_save">There is nothing to save</string>
+    <string name="review_today">今日复习</string>
+    <string name="review_counts">今日到期 %1$d　逾期 %2$d　已完成 %3$d</string>
+    <string name="join_review">加入复习</string>
+    <string name="edit_review_question">修改复习题目</string>
+    <string name="review_starts_today">今天进行首次复习。题目留空时使用笔记标题。</string>
+    <string name="question_help">题目留空时使用笔记标题。</string>
+    <string name="question_hint">自定义题目（可选）</string>
+    <string name="review_added">已加入今日复习。</string>
+    <string name="question_saved">已更新复习题目。</string>
+    <string name="answer_required">先填写笔记正文作为参考答案。</string>
+    <string name="empty_answer">这篇笔记暂无正文。</string>
+    <string name="no_due_reviews">目前没有待复习的笔记。</string>
+    <string name="due_today">今日到期</string>
+    <string name="overdue_date">已逾期 · %1$s</string>
+    <string name="show_answer">揭晓答案</string>
+    <string name="open_source_note">打开原笔记</string>
+    <string name="rate_prompt">这次回忆起来有多容易？</string>
+    <string name="rating_hard">困难</string>
+    <string name="rating_normal">一般</string>
+    <string name="rating_familiar">熟悉</string>
+    <string name="review_result">本次评价为「%1$s」\n下次复习在 %2$s（%3$d 天后）</string>
+    <string name="review_already_updated">这轮复习已更新。</string>
+    <string name="review_save_error">本次评价保存失败，请重试。</string>
 </resources>

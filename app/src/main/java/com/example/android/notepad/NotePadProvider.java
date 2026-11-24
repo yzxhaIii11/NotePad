@@ -16,8 +16,6 @@
 
 package com.example.android.notepad;
 
-import com.example.android.notepad.NotePad;
-
 import android.content.ClipDescription;
 import android.content.ContentProvider;
 import android.content.ContentUris;
@@ -39,6 +37,9 @@ import android.provider.LiveFolders;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.example.android.notepad.NotePad.Courses;
+import com.example.android.notepad.NotePad.Reviews;
+
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -46,6 +47,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
+import java.util.TimeZone;
 
 /**
  * Provides access to a database of notes. Each note has a title, the note
@@ -63,7 +65,8 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
     /**
      * The database version
      */
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 5;
+    private static final HashMap<String, String> REVIEW_PROJECTION = new HashMap<>();
 
     /**
      * A projection map used to select columns from the database
@@ -98,6 +101,11 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
 
     // The incoming URI matches the Live Folder URI pattern
     private static final int LIVE_FOLDER_NOTES = 3;
+    private static final int COURSES = 4;
+    private static final int COURSE_ID = 5;
+    private static final int REVIEW_PLANS = 6;
+    private static final int REVIEW_PLAN_ID = 7;
+    private static final int REVIEW_LOGS = 8;
 
     /**
      * A UriMatcher instance
@@ -129,6 +137,11 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
         // Add a pattern that routes URIs terminated with live_folders/notes to a
         // live folder operation
         sUriMatcher.addURI(NotePad.AUTHORITY, "live_folders/notes", LIVE_FOLDER_NOTES);
+        sUriMatcher.addURI(NotePad.AUTHORITY, Courses.TABLE, COURSES);
+        sUriMatcher.addURI(NotePad.AUTHORITY, Courses.TABLE + "/#", COURSE_ID);
+        sUriMatcher.addURI(NotePad.AUTHORITY, Reviews.PLANS_TABLE, REVIEW_PLANS);
+        sUriMatcher.addURI(NotePad.AUTHORITY, Reviews.PLANS_TABLE + "/#", REVIEW_PLAN_ID);
+        sUriMatcher.addURI(NotePad.AUTHORITY, Reviews.LOGS_TABLE, REVIEW_LOGS);
 
         /*
          * Creates and initializes a projection map that returns all columns
@@ -150,6 +163,21 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
         // Maps "created" to "created"
         sNotesProjectionMap.put(NotePad.Notes.COLUMN_NAME_CREATE_DATE,
                 NotePad.Notes.COLUMN_NAME_CREATE_DATE);
+        sNotesProjectionMap.put(NotePad.Notes.COLUMN_NAME_CATEGORY_ID,
+                NotePad.Notes.COLUMN_NAME_CATEGORY_ID);
+        sNotesProjectionMap.put(NotePad.Notes.COLUMN_NAME_PINNED,
+                NotePad.Notes.COLUMN_NAME_PINNED);
+        sNotesProjectionMap.put(NotePad.Notes.COLUMN_NAME_NOTE_TYPE,
+                NotePad.Notes.COLUMN_NAME_NOTE_TYPE);
+        sNotesProjectionMap.put(NotePad.Notes.COLUMN_NAME_CARD_COLOR,
+                NotePad.Notes.COLUMN_NAME_CARD_COLOR);
+
+        for (String column : new String[] {Reviews._ID, Reviews.NOTE_ID, Reviews.QUESTION,
+                Reviews.LEVEL, Reviews.DUE_ON, Reviews.ROUND}) {
+            REVIEW_PROJECTION.put(column, "p." + column + " AS " + column);
+        }
+        REVIEW_PROJECTION.put(NotePad.Notes.COLUMN_NAME_TITLE, "n.title AS title");
+        REVIEW_PROJECTION.put(NotePad.Notes.COLUMN_NAME_NOTE, "n.note AS note");
 
         // Maps "modified" to "modified"
         sNotesProjectionMap.put(
@@ -184,6 +212,11 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
            super(context, DATABASE_NAME, null, DATABASE_VERSION);
        }
 
+       @Override
+       public void onConfigure(SQLiteDatabase db) {
+           db.setForeignKeyConstraintsEnabled(true);
+       }
+
        /**
         *
         * Creates the underlying database with table name and column names taken from the
@@ -198,27 +231,59 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
                    + NotePad.Notes.COLUMN_NAME_CREATE_DATE + " INTEGER,"
                    + NotePad.Notes.COLUMN_NAME_MODIFICATION_DATE + " INTEGER"
                    + ");");
+           addCourses(db);
+           addReviews(db);
+           addNoteVisualFields(db);
        }
 
        /**
         *
-        * Demonstrates that the provider must consider what happens when the
-        * underlying datastore is changed. In this sample, the database is upgraded the database
-        * by destroying the existing data.
-        * A real application should upgrade the database in place.
+        * Apply each schema change in the transaction opened by SQLiteOpenHelper.
         */
        @Override
        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+           if (oldVersion < 2) {
+               throw new IllegalStateException("Unsupported NotePad database version: " + oldVersion);
+           }
+           if (oldVersion < 3 && newVersion >= 3) {
+               addCourses(db);
+           }
+           if (oldVersion < 4 && newVersion >= 4) {
+               addReviews(db);
+           }
+           if (oldVersion < 5 && newVersion >= 5) {
+               addNoteVisualFields(db);
+           }
+       }
 
-           // Logs that the database is being upgraded
-           Log.w(TAG, "Upgrading database from version " + oldVersion + " to "
-                   + newVersion + ", which will destroy all old data");
+       private void addNoteVisualFields(SQLiteDatabase db) {
+           db.execSQL("ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0");
+           db.execSQL("ALTER TABLE notes ADD COLUMN note_type INTEGER NOT NULL DEFAULT 0");
+           db.execSQL("ALTER TABLE notes ADD COLUMN card_color INTEGER NOT NULL DEFAULT 0");
+       }
 
-           // Kills the table and existing data
-           db.execSQL("DROP TABLE IF EXISTS notes");
+       private void addCourses(SQLiteDatabase db) {
+           db.execSQL("CREATE TABLE categories ("
+                   + "_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE)");
+           db.execSQL("ALTER TABLE notes ADD COLUMN category_id INTEGER "
+                   + "REFERENCES categories(_id) ON DELETE SET NULL");
+           db.execSQL("CREATE INDEX notes_by_course ON notes(category_id)");
+       }
 
-           // Recreates the database with a new version
-           onCreate(db);
+       private void addReviews(SQLiteDatabase db) {
+           db.execSQL("CREATE TABLE review_plans ("
+                   + "_id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                   + "note_id INTEGER NOT NULL UNIQUE REFERENCES notes(_id) ON DELETE CASCADE, "
+                   + "question TEXT, level INTEGER NOT NULL DEFAULT 0 CHECK (level BETWEEN 0 AND 4), "
+                   + "due_on TEXT NOT NULL, round INTEGER NOT NULL DEFAULT 0)");
+           db.execSQL("CREATE INDEX plans_by_due_date ON review_plans(due_on, _id)");
+           db.execSQL("CREATE TABLE review_logs ("
+                   + "_id INTEGER PRIMARY KEY, "
+                   + "plan_id INTEGER NOT NULL REFERENCES review_plans(_id) ON DELETE CASCADE, "
+                   + "round INTEGER NOT NULL, rating INTEGER NOT NULL CHECK (rating BETWEEN 0 AND 2), "
+                   + "reviewed_at INTEGER NOT NULL, reviewed_on TEXT NOT NULL, next_due_on TEXT NOT NULL, "
+                   + "UNIQUE (plan_id, round))");
+           db.execSQL("CREATE INDEX logs_by_review_date ON review_logs(reviewed_on)");
        }
    }
 
@@ -255,11 +320,13 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
        // Constructs a new query builder and sets its table name
        SQLiteQueryBuilder qb = new SQLiteQueryBuilder();
        qb.setTables(NotePad.Notes.TABLE_NAME);
+       int match = sUriMatcher.match(uri);
+       String defaultOrder = NotePad.Notes.DEFAULT_SORT_ORDER;
 
        /**
         * Choose the projection and adjust the "where" clause based on URI pattern-matching.
         */
-       switch (sUriMatcher.match(uri)) {
+       switch (match) {
            // If the incoming URI is for notes, chooses the Notes projection
            case NOTES:
                qb.setProjectionMap(sNotesProjectionMap);
@@ -283,6 +350,30 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
                qb.setProjectionMap(sLiveFolderProjectionMap);
                break;
 
+           case COURSES:
+           case COURSE_ID:
+               qb.setTables(Courses.TABLE);
+               defaultOrder = Courses.ORDER;
+               if (match == COURSE_ID) {
+                   qb.appendWhere("_id = " + ContentUris.parseId(uri));
+               }
+               break;
+
+           case REVIEW_PLANS:
+           case REVIEW_PLAN_ID:
+               qb.setTables("review_plans p JOIN notes n ON p.note_id = n._id");
+               qb.setProjectionMap(REVIEW_PROJECTION);
+               defaultOrder = "p.due_on, p._id";
+               if (match == REVIEW_PLAN_ID) {
+                   qb.appendWhere("p._id = " + ContentUris.parseId(uri));
+               }
+               break;
+
+           case REVIEW_LOGS:
+               qb.setTables(Reviews.LOGS_TABLE);
+               defaultOrder = "reviewed_at DESC, _id DESC";
+               break;
+
            default:
                // If the URI doesn't match any of the known patterns, throw an exception.
                throw new IllegalArgumentException("Unknown URI " + uri);
@@ -292,7 +383,7 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
        String orderBy;
        // If no sort order is specified, uses the default
        if (TextUtils.isEmpty(sortOrder)) {
-           orderBy = NotePad.Notes.DEFAULT_SORT_ORDER;
+           orderBy = defaultOrder;
        } else {
            // otherwise, uses the incoming sort order
            orderBy = sortOrder;
@@ -321,6 +412,203 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
        return c;
    }
 
+    @Override
+    public Bundle call(String method, String arg, Bundle extras) {
+        switch (method) {
+            case Reviews.SAVE_PLAN:
+                saveReviewPlan(extras.getLong(Reviews.NOTE_ID),
+                        extras.getString(Reviews.QUESTION));
+                return Bundle.EMPTY;
+            case Reviews.RATE_PLAN:
+                return rateReviewPlan(extras.getLong(Reviews.PLAN_ID),
+                        extras.getLong(Reviews.ROUND), extras.getInt(Reviews.RATING, -1));
+            case Reviews.SUMMARY:
+                return reviewSummary();
+            case Reviews.STATS:
+                return reviewStats();
+            case Reviews.RESTORE_BACKUP:
+                return restoreBackup(extras == null ? null : extras.getString(Reviews.BACKUP_JSON));
+            default:
+                return super.call(method, arg, extras);
+        }
+    }
+
+    private void saveReviewPlan(long noteId, String question) {
+        SQLiteDatabase db = mOpenHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(Reviews.QUESTION, question);
+        db.beginTransaction();
+        try {
+            if (db.update(Reviews.PLANS_TABLE, values, "note_id = ?",
+                    new String[]{Long.toString(noteId)}) == 0) {
+                values.put(Reviews.NOTE_ID, noteId);
+                values.put(Reviews.DUE_ON, ReviewSchedule.today());
+                db.insertOrThrow(Reviews.PLANS_TABLE, null, values);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        notifyChanged(Reviews.PLANS_URI);
+    }
+
+    private Bundle rateReviewPlan(long planId, long round, int rating) {
+        SQLiteDatabase db = mOpenHelper.getWritableDatabase();
+        String selection = "_id = ? AND round = ?";
+        String[] args = {Long.toString(planId), Long.toString(round)};
+        Bundle receipt = new Bundle();
+        db.beginTransaction();
+        try {
+            long reviewedAt = System.currentTimeMillis();
+            TimeZone zone = TimeZone.getDefault();
+            String today = ReviewSchedule.dateOf(reviewedAt, zone);
+            int level;
+            try (Cursor cursor = db.query(Reviews.PLANS_TABLE,
+                    new String[]{Reviews.LEVEL, Reviews.DUE_ON}, selection, args, null, null, null)) {
+                if (!cursor.moveToFirst() || cursor.getString(1).compareTo(today) > 0) {
+                    return Bundle.EMPTY;
+                }
+                level = cursor.getInt(0);
+            }
+
+            ReviewSchedule.NextReview next = ReviewSchedule.next(level, rating, reviewedAt, zone);
+            ContentValues plan = new ContentValues();
+            plan.put(Reviews.ROUND, round + 1);
+            plan.put(Reviews.LEVEL, next.level);
+            plan.put(Reviews.DUE_ON, next.dueOn);
+            db.update(Reviews.PLANS_TABLE, plan, selection, args);
+
+            ContentValues log = new ContentValues();
+            log.put(Reviews.PLAN_ID, planId);
+            log.put(Reviews.ROUND, round);
+            log.put(Reviews.RATING, rating);
+            log.put(Reviews.REVIEWED_AT, reviewedAt);
+            log.put(Reviews.REVIEWED_ON, today);
+            log.put(Reviews.NEXT_DUE_ON, next.dueOn);
+            db.insertOrThrow(Reviews.LOGS_TABLE, null, log);
+            db.setTransactionSuccessful();
+            receipt.putString(Reviews.NEXT_DUE_ON, next.dueOn);
+            receipt.putInt(Reviews.DAYS, next.days);
+        } finally {
+            db.endTransaction();
+        }
+        notifyChanged(Reviews.PLANS_URI);
+        notifyChanged(Reviews.LOGS_URI);
+        return receipt;
+    }
+
+    private Bundle reviewSummary() {
+        String today = ReviewSchedule.today();
+        SQLiteDatabase db = mOpenHelper.getReadableDatabase();
+        try (Cursor cursor = db.rawQuery(
+                "SELECT (SELECT count(*) FROM review_plans WHERE due_on = ?),"
+                        + " (SELECT count(*) FROM review_plans WHERE due_on < ?),"
+                        + " (SELECT count(DISTINCT plan_id) FROM review_logs WHERE reviewed_on = ?)",
+                new String[]{today, today, today})) {
+            cursor.moveToFirst();
+            Bundle result = new Bundle();
+            result.putInt(Reviews.DUE_TODAY, cursor.getInt(0));
+            result.putInt(Reviews.OVERDUE, cursor.getInt(1));
+            result.putInt(Reviews.COMPLETED, cursor.getInt(2));
+            result.putInt(Reviews.STREAK_DAYS, computeStreakDays(db));
+            return result;
+        }
+    }
+
+    private Bundle reviewStats() {
+        Bundle result = reviewSummary();
+        SQLiteDatabase db = mOpenHelper.getReadableDatabase();
+        try (Cursor c = db.rawQuery("SELECT count(*) FROM review_logs", null)) {
+            c.moveToFirst();
+            result.putInt(Reviews.TOTAL_REVIEWS, c.getInt(0));
+        }
+        int[] levels = new int[5];
+        int totalPlans = 0;
+        int mastered = 0;
+        try (Cursor c = db.rawQuery("SELECT level, count(*) FROM review_plans GROUP BY level", null)) {
+            while (c.moveToNext()) {
+                int lv = c.getInt(0);
+                int cnt = c.getInt(1);
+                if (lv >= 0 && lv < levels.length) {
+                    levels[lv] = cnt;
+                }
+                totalPlans += cnt;
+                if (lv >= 3) {
+                    mastered += cnt;
+                }
+            }
+        }
+        result.putIntArray(Reviews.LEVEL_COUNTS, levels);
+        result.putInt(Reviews.TOTAL_PLANS, totalPlans);
+        result.putInt(Reviews.MASTERED_PLANS, mastered);
+        return result;
+    }
+
+    private int computeStreakDays(SQLiteDatabase db) {
+        String today = ReviewSchedule.today();
+        String yesterday = ReviewSchedule.daysFromToday(-1);
+        int streak = 0;
+        int nextOffset = 0;
+        boolean started = false;
+        try (Cursor c = db.rawQuery(
+                "SELECT DISTINCT reviewed_on FROM review_logs ORDER BY reviewed_on DESC", null)) {
+            while (c.moveToNext()) {
+                String day = c.getString(0);
+                if (day == null) {
+                    continue;
+                }
+                if (!started) {
+                    if (day.equals(today)) {
+                        started = true;
+                        streak = 1;
+                        nextOffset = -1;
+                    } else if (day.equals(yesterday)) {
+                        started = true;
+                        streak = 1;
+                        nextOffset = -2;
+                    } else {
+                        break;
+                    }
+                } else if (day.equals(ReviewSchedule.daysFromToday(nextOffset))) {
+                    streak++;
+                    nextOffset--;
+                } else {
+                    break;
+                }
+            }
+        }
+        return streak;
+    }
+
+    private Bundle restoreBackup(String json) {
+        if (TextUtils.isEmpty(json)) {
+            throw new IllegalArgumentException("Backup JSON is empty");
+        }
+        SQLiteDatabase db = mOpenHelper.getWritableDatabase();
+        int count = BackupManager.restoreIntoDatabase(db, json);
+        notifyChanged(NotePad.Notes.CONTENT_URI);
+        notifyChanged(Courses.URI);
+        notifyChanged(Reviews.PLANS_URI);
+        notifyChanged(Reviews.LOGS_URI);
+        Bundle result = new Bundle();
+        result.putInt("restored_notes", count);
+        return result;
+    }
+
+    private static ContentValues courseValues(ContentValues input) {
+        String name = input.getAsString(Courses.NAME);
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Course name is required");
+        }
+        ContentValues values = new ContentValues();
+        values.put(Courses.NAME, name.trim());
+        return values;
+    }
+
+    private void notifyChanged(Uri uri) {
+        getContext().getContentResolver().notifyChange(uri, null);
+    }
+
    /**
     * This is called when a client calls {@link android.content.ContentResolver#getType(Uri)}.
     * Returns the MIME data type of the URI given as a parameter.
@@ -345,6 +633,16 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
            // If the pattern is for note IDs, returns the note ID content type.
            case NOTE_ID:
                return NotePad.Notes.CONTENT_ITEM_TYPE;
+
+           case COURSES:
+               return "vnd.android.cursor.dir/vnd.studynote.course";
+           case COURSE_ID:
+               return "vnd.android.cursor.item/vnd.studynote.course";
+           case REVIEW_PLANS:
+           case REVIEW_LOGS:
+               return "vnd.android.cursor.dir/vnd.studynote.review";
+           case REVIEW_PLAN_ID:
+               return "vnd.android.cursor.item/vnd.studynote.review";
 
            // If the URI pattern doesn't match any permitted patterns, throws an exception.
            default:
@@ -497,6 +795,13 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
      */
     @Override
     public Uri insert(Uri uri, ContentValues initialValues) {
+        if (sUriMatcher.match(uri) == COURSES) {
+            long id = mOpenHelper.getWritableDatabase().insertOrThrow(
+                    Courses.TABLE, null, courseValues(initialValues));
+            Uri result = ContentUris.withAppendedId(Courses.URI, id);
+            notifyChanged(result);
+            return result;
+        }
 
         // Validates the incoming URI. Only the full provider URI is allowed for inserts.
         if (sUriMatcher.match(uri) != NOTES) {
@@ -581,6 +886,15 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
      */
     @Override
     public int delete(Uri uri, String where, String[] whereArgs) {
+        if (sUriMatcher.match(uri) == COURSE_ID) {
+            int count = mOpenHelper.getWritableDatabase().delete(
+                    Courses.TABLE, "_id = ?", new String[]{Long.toString(ContentUris.parseId(uri))});
+            if (count != 0) {
+                notifyChanged(uri);
+                notifyChanged(NotePad.Notes.CONTENT_URI);
+            }
+            return count;
+        }
 
         // Opens the database object in "write" mode.
         SQLiteDatabase db = mOpenHelper.getWritableDatabase();
@@ -618,8 +932,8 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
 
                 // If there were additional selection criteria, append them to the final
                 // WHERE clause
-                if (where != null) {
-                    finalWhere = finalWhere + " AND " + where;
+                if (!TextUtils.isEmpty(where)) {
+                    finalWhere = finalWhere + " AND (" + where + ")";
                 }
 
                 // Performs the delete.
@@ -667,6 +981,14 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
      */
     @Override
     public int update(Uri uri, ContentValues values, String where, String[] whereArgs) {
+        if (sUriMatcher.match(uri) == COURSE_ID) {
+            int count = mOpenHelper.getWritableDatabase().update(Courses.TABLE,
+                    courseValues(values), "_id = ?", new String[]{Long.toString(ContentUris.parseId(uri))});
+            if (count != 0) {
+                notifyChanged(uri);
+            }
+            return count;
+        }
 
         // Opens the database object in "write" mode.
         SQLiteDatabase db = mOpenHelper.getWritableDatabase();
@@ -708,8 +1030,8 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
 
                 // If there were additional selection criteria, append them to the final WHERE
                 // clause
-                if (where !=null) {
-                    finalWhere = finalWhere + " AND " + where;
+                if (!TextUtils.isEmpty(where)) {
+                    finalWhere = finalWhere + " AND (" + where + ")";
                 }
 
 

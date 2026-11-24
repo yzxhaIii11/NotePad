@@ -27,6 +27,7 @@ import android.provider.BaseColumns;
  */
 public final class NotePad {
     public static final String AUTHORITY = "com.google.provider.NotePad";
+    static final Uri AUTHORITY_URI = Uri.parse("content://" + AUTHORITY);
 
     // This class cannot be instantiated
     private NotePad() {
@@ -150,5 +151,56 @@ public final class NotePad {
          * <P>Type: INTEGER (long from System.curentTimeMillis())</P>
          */
         public static final String COLUMN_NAME_MODIFICATION_DATE = "modified";
+        public static final String COLUMN_NAME_CATEGORY_ID = "category_id";
+        public static final String COLUMN_NAME_PINNED = "pinned";
+        public static final String COLUMN_NAME_NOTE_TYPE = "note_type";
+        public static final String COLUMN_NAME_CARD_COLOR = "card_color";
+
+        public static final int TYPE_TEXT = 0;
+        public static final int TYPE_CHECKLIST = 1;
+    }
+
+    static final class Courses implements BaseColumns {
+        static final String TABLE = "categories";
+        static final Uri URI = Uri.withAppendedPath(AUTHORITY_URI, TABLE);
+        static final String NAME = "name";
+        static final String ORDER = "name COLLATE NOCASE, _id";
+
+        private Courses() {}
+    }
+
+    static final class Reviews implements BaseColumns {
+        static final String PLANS_TABLE = "review_plans";
+        static final String LOGS_TABLE = "review_logs";
+        static final Uri PLANS_URI = Uri.withAppendedPath(AUTHORITY_URI, PLANS_TABLE);
+        static final Uri LOGS_URI = Uri.withAppendedPath(AUTHORITY_URI, LOGS_TABLE);
+        static final String NOTE_ID = "note_id";
+        static final String QUESTION = "question";
+        static final String LEVEL = "level";
+        static final String DUE_ON = "due_on";
+        static final String ROUND = "round";
+        static final String PLAN_ID = "plan_id";
+        static final String RATING = "rating";
+        static final String REVIEWED_AT = "reviewed_at";
+        static final String REVIEWED_ON = "reviewed_on";
+        static final String NEXT_DUE_ON = "next_due_on";
+        static final String DAYS = "days";
+
+        static final String SAVE_PLAN = "saveReviewPlan";
+        static final String RATE_PLAN = "rateReviewPlan";
+        static final String SUMMARY = "getReviewSummary";
+        static final String STATS = "getReviewStats";
+        static final String RESTORE_BACKUP = "restoreBackup";
+        static final String DUE_TODAY = "due_today";
+        static final String OVERDUE = "overdue";
+        static final String COMPLETED = "completed";
+        static final String TOTAL_REVIEWS = "total_reviews";
+        static final String STREAK_DAYS = "streak_days";
+        static final String LEVEL_COUNTS = "level_counts";
+        static final String TOTAL_PLANS = "total_plans";
+        static final String MASTERED_PLANS = "mastered_plans";
+        static final String BACKUP_JSON = "backup_json";
+
+        private Reviews() {}
     }
 }

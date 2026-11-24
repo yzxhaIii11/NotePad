@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="studyPage" format="color" />
+    <attr name="studySurface" format="color" />
+    <attr name="studySurfaceAlt" format="color" />
+    <attr name="studyText" format="color" />
+    <attr name="studyMuted" format="color" />
+    <attr name="studyPrimary" format="color" />
+    <attr name="studyOnPrimary" format="color" />
+    <attr name="studyTint" format="color" />
+    <attr name="studyOutline" format="color" />
+    <attr name="studyRipple" format="color" />
+    <attr name="studyAccent" format="color" />
+    <attr name="studyAccentTint" format="color" />
+    <attr name="studyHeroStart" format="color" />
+    <attr name="studyHeroEnd" format="color" />
+    <attr name="studyNavBg" format="color" />
+    <attr name="studySuccess" format="color" />
+    <attr name="studySuccessTint" format="color" />
+</resources>

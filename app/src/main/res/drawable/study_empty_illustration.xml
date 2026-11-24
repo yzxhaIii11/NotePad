@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="112dp"
+    android:height="90dp" android:viewportWidth="112" android:viewportHeight="90">
+    <path android:fillColor="@color/study_tint" android:pathData="M10,46C10,24 29,10 56,10C83,10 102,24 102,46C102,68 82,82 56,82C30,82 10,68 10,46Z" />
+    <path android:fillColor="@color/study_illustration_light" android:fillAlpha="0.6"
+        android:pathData="M22,76C22,72 38,69 56,69C75,69 90,72 90,76C90,80 75,82 56,82C37,82 22,80 22,76Z" />
+    <path android:fillColor="@color/study_illustration_paper" android:strokeColor="@color/study_primary" android:strokeWidth="2.2"
+        android:strokeLineJoin="round" android:pathData="M28,25Q43,21 56,29Q70,21 84,25V67Q69,63 56,72Q43,63 28,67Z" />
+    <path android:pathData="M56,29V71M35,36Q41,35 49,39M35,45Q41,44 49,48M35,54Q41,53 49,57M63,39Q71,35 77,36M63,48Q71,44 77,45M63,57Q71,53 77,54"
+        android:strokeColor="@color/study_primary" android:strokeAlpha="0.72" android:strokeWidth="1.9"
+        android:strokeLineCap="round" />
+    <path android:pathData="M91,17V29M85,23H97M18,13V21M14,17H22" android:strokeColor="@color/study_accent"
+        android:strokeWidth="2.0" android:strokeLineCap="round" />
+</vector>

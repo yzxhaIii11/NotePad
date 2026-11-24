@@ -1,5 +1,5 @@
 [versions]
-gradle = "9.5.1"
+gradle = "9.5.2"
 
 [libraries]
 gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
