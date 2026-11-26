@@ -21,9 +21,11 @@ import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.database.ContentObserver;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -33,9 +35,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
@@ -117,9 +117,8 @@ public class NotesList extends Activity {
     private SimpleCursorAdapter reviewTabAdapter;
     private TextView reviewTabEmpty;
 
-    // Bottom nav icons/labels
-    private ImageView navNotesIcon, navReviewIcon, navStatsIcon;
-    private TextView navNotesLabel, navReviewLabel, navStatsLabel;
+    // Bottom nav tabs
+    private TextView navNotes, navReview, navStats;
 
     private final ContentObserver observer = new ContentObserver(main) {
         @Override
@@ -134,7 +133,7 @@ public class NotesList extends Activity {
         appliedThemeSignature = StudyTheme.themeSignature(this);
         super.onCreate(state);
         setContentView(R.layout.notes_list);
-        StudyUi.installInsets(this, findViewById(R.id.screen));
+        StudyUi.installInsets(this, findViewById(android.R.id.content));
 
         if (state != null) {
             selectedCourse = state.getLong(STATE_COURSE, StudyData.ALL_COURSES);
@@ -187,12 +186,13 @@ public class NotesList extends Activity {
         statsContent = findViewById(R.id.stats_content);
         reviewTabEmpty = findViewById(R.id.tab_review_empty);
 
-        navNotesIcon = findViewById(R.id.nav_notes_icon);
-        navReviewIcon = findViewById(R.id.nav_review_icon);
-        navStatsIcon = findViewById(R.id.nav_stats_icon);
-        navNotesLabel = findViewById(R.id.nav_notes_label);
-        navReviewLabel = findViewById(R.id.nav_review_label);
-        navStatsLabel = findViewById(R.id.nav_stats_label);
+        navNotes = findViewById(R.id.nav_notes);
+        navReview = findViewById(R.id.nav_review);
+        navStats = findViewById(R.id.nav_stats);
+        int navIconSize = StudyUi.dp(this, 21);
+        setNavIcon(navNotes, R.drawable.study_ic_note, navIconSize);
+        setNavIcon(navReview, R.drawable.study_ic_review, navIconSize);
+        setNavIcon(navStats, R.drawable.study_ic_stats, navIconSize);
 
         int snackBg = StudyTheme.isDark(this) ? 0xFF2D3833 : 0xFF23302B;
         undoBar.setBackground(StudyUi.roundedRect(snackBg, 0, 0, StudyUi.dp(this, 12)));
@@ -316,16 +316,25 @@ public class NotesList extends Activity {
 
         int active = StudyTheme.color(this, R.attr.studyPrimary);
         int inactive = StudyTheme.color(this, R.attr.studyMuted);
-        styleNavItem(navNotesIcon, navNotesLabel, tab == TAB_NOTES, active, inactive);
-        styleNavItem(navReviewIcon, navReviewLabel, tab == TAB_REVIEW, active, inactive);
-        styleNavItem(navStatsIcon, navStatsLabel, tab == TAB_STATS, active, inactive);
+        styleNavItem(navNotes, tab == TAB_NOTES, active, inactive);
+        styleNavItem(navReview, tab == TAB_REVIEW, active, inactive);
+        styleNavItem(navStats, tab == TAB_STATS, active, inactive);
         refresh(0);
     }
 
-    private void styleNavItem(ImageView icon, TextView label, boolean selected, int active, int inactive) {
+    private void setNavIcon(TextView tab, int drawableRes, int sizePx) {
+        Drawable d = getDrawable(drawableRes);
+        if (d != null) {
+            d = d.mutate();
+            d.setBounds(0, 0, sizePx, sizePx);
+            tab.setCompoundDrawablesRelative(null, d, null, null);
+        }
+    }
+
+    private void styleNavItem(TextView tab, boolean selected, int active, int inactive) {
         int c = selected ? active : inactive;
-        icon.setColorFilter(c);
-        label.setTextColor(c);
+        tab.setTextColor(c);
+        tab.setCompoundDrawableTintList(ColorStateList.valueOf(c));
     }
 
     private void showSortMenu(View anchor) {
@@ -490,7 +499,7 @@ public class NotesList extends Activity {
         pendingDeleteId = note.id;
         adapter.hideNote(note.id);
         updateEmptyAndCount(searchInput.getText().toString().trim());
-        undoMessage.setText("已删除「" + StudyUi.displayTitle(this, note.title) + "」");
+        undoMessage.setText(getString(R.string.undo_deleted_format, StudyUi.displayTitle(this, note.title)));
         undoBar.setVisibility(View.VISIBLE);
         main.removeCallbacks(commitPendingDeleteTask);
         main.postDelayed(commitPendingDeleteTask, UNDO_DELAY_MS);
@@ -702,7 +711,7 @@ public class NotesList extends Activity {
     private void updateEmptyAndCount(String trimmedQuery) {
         int count = adapter.visibleCount();
         if (!trimmedQuery.isEmpty()) {
-            notesCount.setText("找到 " + count + " 条匹配结果");
+            notesCount.setText(getString(R.string.search_result_count_format, count));
         } else {
             notesCount.setText(getString(R.string.study_notes_count, count));
         }
@@ -710,7 +719,7 @@ public class NotesList extends Activity {
         if (count == 0) {
             emptyContainer.setVisibility(View.VISIBLE);
             if (!trimmedQuery.isEmpty()) {
-                emptyText.setText("未找到包含「" + trimmedQuery + "」的笔记");
+                emptyText.setText(getString(R.string.search_no_match_format, trimmedQuery));
                 btnSeedDemo.setVisibility(View.GONE);
             } else if (selectedCourse != StudyData.ALL_COURSES) {
                 emptyText.setText("当前课程分类下还没有笔记");
@@ -756,12 +765,12 @@ public class NotesList extends Activity {
             bannerBg.setColors(new int[]{accentTint, heroEnd});
             barColor = accent;
             reviewRing.setData(ratio, completed + "/" + totalToday, accent, outline, accent);
-            reviewBannerTitle.setText("今日待复习 " + pending + " 题");
+            reviewBannerTitle.setText(getString(R.string.review_pending_title_format, pending));
             reviewOverduePill.setVisibility(View.VISIBLE);
-            reviewOverduePill.setText(overdue + " 逾期");
+            reviewOverduePill.setText(getString(R.string.review_overdue_pill_format, overdue));
             reviewOverduePill.setTextColor(Color.WHITE);
             reviewOverduePill.setBackground(StudyUi.roundedRect(accent, 0, 0, StudyUi.dp(this, 999)));
-            reviewBannerSub.setText("🔥 连续 " + streak + " 天 · 约 " + Math.max(1, pending) + " 分钟");
+            reviewBannerSub.setText(getString(R.string.review_streak_eta_format, streak, Math.max(1, pending)));
             reviewBannerAction.setText("优先复习");
             reviewBannerAction.setTextColor(Color.WHITE);
             reviewBannerAction.setBackground(StudyUi.roundedRect(accent, 0, 0, StudyUi.dp(this, 999)));
@@ -769,10 +778,10 @@ public class NotesList extends Activity {
             // Due state
             barColor = primary;
             reviewRing.setData(ratio, completed + "/" + totalToday, primary, outline, text);
-            reviewBannerTitle.setText("今日待复习 " + pending + " 题");
+            reviewBannerTitle.setText(getString(R.string.review_pending_title_format, pending));
             reviewOverduePill.setVisibility(View.GONE);
-            reviewBannerSub.setText("🔥 连续 " + streak + " 天 · 约 " + Math.max(1, pending) + " 分钟");
-            reviewBannerAction.setText("开始");
+            reviewBannerSub.setText(getString(R.string.review_streak_eta_format, streak, Math.max(1, pending)));
+            reviewBannerAction.setText(R.string.action_start);
             reviewBannerAction.setTextColor(onPrimary);
             reviewBannerAction.setBackground(StudyUi.roundedRect(primary, 0, 0, StudyUi.dp(this, 999)));
         } else if (completed > 0) {
@@ -783,7 +792,7 @@ public class NotesList extends Activity {
             reviewRing.setData(1f, "✓", success, outline, success);
             reviewBannerTitle.setText("今日复习已完成 ✓");
             reviewOverduePill.setVisibility(View.GONE);
-            reviewBannerSub.setText("连续打卡 " + Math.max(1, streak) + " 天 · 今日完成 " + completed + " 题");
+            reviewBannerSub.setText(getString(R.string.review_completed_sub_format, Math.max(1, streak), completed));
             reviewBannerAction.setText("回顾");
             reviewBannerAction.setTextColor(success);
             reviewBannerAction.setBackground(StudyUi.roundedRect(

@@ -1,10 +1,8 @@
 package com.example.android.notepad;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ContentUris;
 import android.database.Cursor;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ListView;
@@ -89,10 +87,8 @@ public class ReviewActivity extends Activity {
         findViewById(R.id.rate_hard).setOnClickListener(view -> rate(ReviewSchedule.HARD, R.string.rating_hard));
         findViewById(R.id.rate_normal).setOnClickListener(view -> rate(ReviewSchedule.NORMAL, R.string.rating_normal));
         findViewById(R.id.rate_familiar).setOnClickListener(view -> rate(ReviewSchedule.FAMILIAR, R.string.rating_familiar));
-        if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
-        }
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         if (state != null) {
             planId = state.getLong(Reviews.PLAN_ID);
             answerVisible = state.getBoolean("revealed");
@@ -165,8 +161,8 @@ public class ReviewActivity extends Activity {
         int due = counts == null ? 0 : counts.getInt(Reviews.DUE_TODAY) + counts.getInt(Reviews.OVERDUE);
         int done = counts == null ? 0 : counts.getInt(Reviews.COMPLETED);
         int total = Math.max(1, due + done);
-        progressText.setText("本轮已完成 " + done + "/" + total);
-        remainingText.setText("剩余 " + due + " 题");
+        progressText.setText(getString(R.string.review_session_progress_format, done, total));
+        remainingText.setText(getString(R.string.review_remaining_format, due));
         progressTrack.setBackground(StudyUi.roundedRect(
                 StudyTheme.color(this, R.attr.studyOutline), 0, 0, StudyUi.dp(this, 3)));
         progressFill.setBackground(StudyUi.roundedRect(
@@ -221,13 +217,6 @@ public class ReviewActivity extends Activity {
         } else {
             showQueue();
         }
-    }
-
-    // Android 13 and newer use the registered OnBackInvokedDispatcher callback.
-    @SuppressLint("GestureBackNavigation")
-    @Override
-    public void onBackPressed() {
-        goBack();
     }
 
     @Override

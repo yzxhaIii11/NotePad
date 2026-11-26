@@ -16,7 +16,6 @@
 
 package com.example.android.notepad;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -25,7 +24,6 @@ import android.content.ContentUris;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -156,10 +154,8 @@ public class NoteEditor extends Activity {
             return false;
         });
 
-        if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::finishAfterSave);
-        }
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::finishAfterSave);
 
         if (!load(state)) {
             finish();
@@ -255,9 +251,9 @@ public class NoteEditor extends Activity {
         String createdStr = StudyUi.formatTimestamp(saved.created);
         String modifiedStr = StudyUi.formatTimestamp(saved.modified);
         if (saved.id == 0) {
-            timestamps.setText("新建 · " + createdStr);
+            timestamps.setText(getString(R.string.timestamp_new_format, createdStr));
         } else {
-            timestamps.setText("创建 " + createdStr + "  ·  修改 " + modifiedStr);
+            timestamps.setText(getString(R.string.timestamp_existing_format, createdStr, modifiedStr));
         }
     }
 
@@ -370,9 +366,9 @@ public class NoteEditor extends Activity {
         int muted = StudyTheme.color(this, R.attr.studyMuted);
         int barColor = allDone ? success : primary;
 
-        checklistSummary.setText("✓ " + done + "/" + total + " 已完成");
+        checklistSummary.setText(getString(R.string.checklist_progress_format, done, total));
         checklistSummary.setTextColor(allDone ? success : muted);
-        checklistPct.setText(pct + "%");
+        checklistPct.setText(getString(R.string.percent_format, pct));
         checklistPct.setTextColor(barColor);
 
         checklistTrack.setBackground(StudyUi.roundedRect(outline, 0, 0, StudyUi.dp(this, 3)));
@@ -534,12 +530,6 @@ public class NoteEditor extends Activity {
                 StudyUi.messageText(this, "导出失败，请重试");
             }
         }
-    }
-
-    @SuppressLint("GestureBackNavigation")
-    @Override
-    public void onBackPressed() {
-        finishAfterSave();
     }
 
     @Override

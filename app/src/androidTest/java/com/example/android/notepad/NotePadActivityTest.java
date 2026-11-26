@@ -16,26 +16,25 @@
 
 package com.example.android.notepad;
 
-import android.test.ActivityInstrumentationTestCase2;
-import com.example.android.notepad.NotesList;
+import static org.junit.Assert.assertNotNull;
+
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
- * Make sure that the main launcher activity opens up properly, which will be
- * verified by {@link #testActivityTestCaseSetUpProperly}.
+ * Make sure that the main launcher activity opens up properly.
  */
-public class NotePadActivityTest extends ActivityInstrumentationTestCase2<NotesList> {
+@RunWith(AndroidJUnit4.class)
+public class NotePadActivityTest {
 
-    /**
-     * Creates an {@link ActivityInstrumentationTestCase2} for the {@link NotesList} activity.
-     */
-    public NotePadActivityTest() {
-        super(NotesList.class);
-    }
-
-    /**
-     * Verifies that the activity under test can be launched.
-     */
+    @Test
     public void testActivityTestCaseSetUpProperly() {
-        assertNotNull("activity should be launched successfully", getActivity());
+        try (ActivityScenario<NotesList> scenario = ActivityScenario.launch(NotesList.class)) {
+            scenario.onActivity(activity ->
+                    assertNotNull("activity should be launched successfully", activity));
+        }
     }
 }

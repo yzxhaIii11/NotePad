@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="study_page">#141917</color>
-    <color name="study_surface">#1D2421</color>
-    <color name="study_text">#E5ECE8</color>
     <color name="study_muted">#96A69E</color>
     <color name="study_primary">#8AB3A0</color>
     <color name="study_on_primary">#10201A</color>
     <color name="study_tint">#25352F</color>
     <color name="study_outline">#313E38</color>
-    <color name="study_ripple">#308AB3A0</color>
-    <color name="study_legacy_navigation">#141917</color>
-    <color name="study_hero_end">#2C2520</color>
     <color name="study_illustration_paper">#223029</color>
     <color name="study_illustration_light">#375045</color>
     <color name="study_accent">#D99173</color>

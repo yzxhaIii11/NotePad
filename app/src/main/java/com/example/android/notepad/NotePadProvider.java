@@ -33,7 +33,7 @@ import android.database.sqlite.SQLiteQueryBuilder;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
-import android.provider.LiveFolders;
+import android.provider.BaseColumns;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -192,11 +192,12 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
         sLiveFolderProjectionMap = new HashMap<String, String>();
 
         // Maps "_ID" to "_ID AS _ID" for a live folder
-        sLiveFolderProjectionMap.put(LiveFolders._ID, NotePad.Notes._ID + " AS " + LiveFolders._ID);
+        sLiveFolderProjectionMap.put(BaseColumns._ID, NotePad.Notes._ID + " AS " + BaseColumns._ID);
 
-        // Maps "NAME" to "title AS NAME"
-        sLiveFolderProjectionMap.put(LiveFolders.NAME, NotePad.Notes.COLUMN_NAME_TITLE + " AS " +
-            LiveFolders.NAME);
+        // Maps "name" to "title AS name"
+        final String liveFolderName = "name";
+        sLiveFolderProjectionMap.put(liveFolderName, NotePad.Notes.COLUMN_NAME_TITLE + " AS " +
+            liveFolderName);
     }
 
     /**

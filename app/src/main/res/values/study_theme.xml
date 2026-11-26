@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Legacy fallback color names kept for existing drawables & compatibility -->
-    <color name="study_page">#F4F5F1</color>
-    <color name="study_surface">#FFFFFF</color>
-    <color name="study_text">#1F2B26</color>
+<resources>
+    <!-- Fallback color names used by drawables -->
     <color name="study_muted">#66756E</color>
     <color name="study_primary">#4E7062</color>
     <color name="study_on_primary">#FFFFFF</color>
     <color name="study_tint">#E1EAE5</color>
     <color name="study_outline">#D6DFD8</color>
-    <color name="study_ripple">#284E7062</color>
-    <color name="study_legacy_navigation">#1F2B26</color>
-    <color name="study_hero_end">#F3ECE4</color>
     <color name="study_illustration_paper">#F8FBF3</color>
     <color name="study_illustration_light">#B8D9C1</color>
     <color name="study_accent">#B56A4A</color>
@@ -22,10 +16,8 @@
     <style name="Theme.StudyNote.Base.Light" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">?attr/studyPage</item>
-        <item name="android:statusBarColor">?attr/studyPage</item>
-        <item name="android:navigationBarColor">?attr/studyNavBg</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:colorAccent">?attr/studyPrimary</item>
         <item name="studySuccess">#3D7A5C</item>
         <item name="studySuccessTint">#E0F0E7</item>
@@ -34,10 +26,8 @@
     <style name="Theme.StudyNote.Base.Dark" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">?attr/studyPage</item>
-        <item name="android:statusBarColor">?attr/studyPage</item>
-        <item name="android:navigationBarColor">?attr/studyNavBg</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:colorAccent">?attr/studyPrimary</item>
         <item name="studySuccess">#7EC49E</item>
         <item name="studySuccessTint">#1F352A</item>
@@ -232,7 +222,7 @@
     </style>
 
     <style name="StudyInput">
-        <item name="android:importantForAutofill" tools:targetApi="26">no</item>
+        <item name="android:importantForAutofill">no</item>
         <item name="android:background">@drawable/study_card</item>
         <item name="android:textColor">?attr/studyText</item>
         <item name="android:textColorHint">?attr/studyMuted</item>

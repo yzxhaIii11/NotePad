@@ -2,10 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/menu_export_md"
-        android:title="导出 Markdown (.md)" />
+        android:title="@string/menu_export_md" />
     <item
         android:id="@+id/menu_export_txt"
-        android:title="导出纯文本 (.txt)" />
+        android:title="@string/menu_export_txt" />
     <item
         android:id="@+id/menu_revert"
         android:title="@string/menu_revert" />

@@ -3,7 +3,6 @@
     android:id="@+id/screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/studyPage"
     android:orientation="vertical">
 
     <!-- Top Action Bar -->
@@ -41,7 +40,7 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:background="@drawable/study_icon_tile"
-            android:contentDescription="置顶"
+            android:contentDescription="@string/pin_note_desc"
             android:padding="9dp"
             android:scaleType="centerInside"
             android:src="@drawable/study_ic_pin" />
@@ -52,7 +51,7 @@
             android:layout_height="38dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/study_icon_tile"
-            android:contentDescription="卡片底色"
+            android:contentDescription="@string/card_color_desc"
             android:padding="9dp"
             android:scaleType="centerInside"
             android:src="@drawable/study_ic_palette" />
@@ -153,6 +152,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/title_hint"
+                android:importantForAutofill="no"
                 android:inputType="textCapSentences"
                 android:maxLines="3"
                 android:textColor="?attr/studyText"
@@ -175,6 +175,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="top|start"
                 android:hint="@string/body_hint"
+                android:importantForAutofill="no"
                 android:inputType="textMultiLine|textCapSentences"
                 android:lineSpacingMultiplier="1.45"
                 android:minHeight="320dp"
@@ -208,14 +209,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="✓ 0/0 已完成"
+                            android:text="@string/checklist_progress_default"
                             android:textSize="12.5sp" />
 
                         <TextView
                             android:id="@+id/editor_checklist_pct"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0%"
+                            android:text="@string/percent_default"
                             android:textColor="?attr/studyPrimary"
                             android:textSize="12.5sp"
                             android:textStyle="bold" />
@@ -263,7 +264,8 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="输入待办项，回车快速添加…"
+                        android:hint="@string/checklist_input_hint"
+                        android:importantForAutofill="no"
                         android:imeOptions="actionDone"
                         android:inputType="textCapSentences"
                         android:maxLines="1"
@@ -278,7 +280,7 @@
                         android:layout_height="40dp"
                         android:layout_marginStart="8dp"
                         android:minHeight="40dp"
-                        android:text="添加" />
+                        android:text="@string/action_add" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

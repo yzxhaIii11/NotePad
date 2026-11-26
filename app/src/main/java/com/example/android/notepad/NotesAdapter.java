@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
@@ -36,7 +38,9 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
     private final List<StudyData.Note> visibleItems = new ArrayList<>();
     private final Set<Long> hiddenIds = new HashSet<>();
     private final Map<Long, String> courseNames = new HashMap<>();
+    private final Map<Long, String> renderedCourseNames = new HashMap<>();
     private String keyword = "";
+    private String renderedKeyword = "";
 
     NotesAdapter(Context context, Listener listener) {
         this.context = context;
@@ -73,13 +77,55 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
     }
 
     private void rebuildVisible() {
-        visibleItems.clear();
+        List<StudyData.Note> oldItems = new ArrayList<>(visibleItems);
+        Map<Long, String> oldCourses = new HashMap<>(renderedCourseNames);
+        String oldKeyword = renderedKeyword;
+
+        List<StudyData.Note> newItems = new ArrayList<>();
         for (StudyData.Note n : allItems) {
             if (!hiddenIds.contains(n.id)) {
-                visibleItems.add(n);
+                newItems.add(n);
             }
         }
-        notifyDataSetChanged();
+
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return oldItems.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newItems.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPos, int newPos) {
+                return oldItems.get(oldPos).id == newItems.get(newPos).id;
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPos, int newPos) {
+                StudyData.Note o = oldItems.get(oldPos);
+                StudyData.Note n = newItems.get(newPos);
+                return o.pinned == n.pinned
+                        && o.noteType == n.noteType
+                        && o.cardColor == n.cardColor
+                        && o.courseId == n.courseId
+                        && o.modified == n.modified
+                        && Objects.equals(o.title, n.title)
+                        && Objects.equals(o.body, n.body)
+                        && Objects.equals(oldCourses.get(o.courseId), courseNames.get(n.courseId))
+                        && Objects.equals(oldKeyword, keyword);
+            }
+        });
+
+        visibleItems.clear();
+        visibleItems.addAll(newItems);
+        renderedCourseNames.clear();
+        renderedCourseNames.putAll(courseNames);
+        renderedKeyword = keyword;
+        diff.dispatchUpdatesTo(this);
     }
 
     @Override
@@ -182,7 +228,7 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         }
         if (prog.total > maxShow) {
             TextView more = new TextView(context);
-            more.setText("还有 " + (prog.total - maxShow) + " 项…");
+            more.setText(context.getString(R.string.checklist_more_items, prog.total - maxShow));
             more.setTextSize(11f);
             more.setTextColor(muted);
             more.setPadding(0, StudyUi.dp(context, 2), 0, 0);
@@ -194,9 +240,9 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
             int pct = prog.percent();
             boolean allDone = prog.done == prog.total;
             int barColor = allDone ? success : primary;
-            h.progressText.setText("✓ " + prog.done + "/" + prog.total + " 已完成");
+            h.progressText.setText(context.getString(R.string.checklist_progress_format, prog.done, prog.total));
             h.progressText.setTextColor(allDone ? success : muted);
-            h.progressPct.setText(pct + "%");
+            h.progressPct.setText(context.getString(R.string.percent_format, pct));
             h.progressPct.setTextColor(barColor);
 
             h.progressTrack.setBackground(StudyUi.roundedRect(outline, 0, 0, StudyUi.dp(context, 3)));

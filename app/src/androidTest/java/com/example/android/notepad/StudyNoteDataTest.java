@@ -13,6 +13,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.test.ProviderTestCase2;
 
+import androidx.test.platform.app.InstrumentationRegistry;
+
 import com.example.android.notepad.NotePad.Courses;
 import com.example.android.notepad.NotePad.Notes;
 import com.example.android.notepad.NotePad.Reviews;
@@ -178,7 +180,8 @@ public class StudyNoteDataTest extends ProviderTestCase2<NotePadProvider> {
     }
 
     public void testMigrationDirectlyFromV2RetainsOriginalRow() throws Exception {
-        File databaseFile = File.createTempFile("studynote-v2-", ".db", getContext().getCacheDir());
+        Context targetContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File databaseFile = File.createTempFile("studynote-v2-", ".db", targetContext.getCacheDir());
         try {
             try (SQLiteDatabase original = SQLiteDatabase.openOrCreateDatabase(databaseFile, null)) {
                 original.execSQL("CREATE TABLE notes (_id INTEGER PRIMARY KEY, title TEXT, note TEXT, "
@@ -186,7 +189,7 @@ public class StudyNoteDataTest extends ProviderTestCase2<NotePadProvider> {
                 original.execSQL("INSERT INTO notes VALUES (42, '旧笔记', '保留正文', 123, 456)");
                 original.setVersion(2);
             }
-            Context directory = new ContextWrapper(getContext()) {
+            Context directory = new ContextWrapper(targetContext) {
                 @Override
                 public File getDatabasePath(String name) {
                     return databaseFile;

@@ -9,7 +9,6 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
@@ -17,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -68,22 +68,18 @@ final class StudyUi {
     }
 
     static void installInsets(Activity activity, View root) {
-        if (Build.VERSION.SDK_INT < 30) {
-            if (Build.VERSION.SDK_INT >= 27) {
-                activity.getWindow().setNavigationBarColor(StudyTheme.color(activity, R.attr.studyNavBg));
-            }
-            return;
-        }
-        Window window = activity.getWindow();
-        if (Build.VERSION.SDK_INT < 35) {
-            window.setDecorFitsSystemWindows(false);
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(Color.TRANSPARENT);
-        }
+        int baseLeft = root.getPaddingLeft();
+        int baseTop = root.getPaddingTop();
+        int baseRight = root.getPaddingRight();
+        int baseBottom = root.getPaddingBottom();
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets safeArea = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+            view.setPadding(
+                    baseLeft + safeArea.left,
+                    baseTop + safeArea.top,
+                    baseRight + safeArea.right,
+                    baseBottom + safeArea.bottom);
             return WindowInsets.CONSUMED;
         });
         root.requestApplyInsets();
@@ -243,7 +239,13 @@ final class StudyUi {
 
     static void showKeyboard(AlertDialog dialog, View input) {
         input.requestFocus();
-        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.show(WindowInsets.Type.ime());
+            }
+        }
     }
 }

@@ -47,8 +47,8 @@
                 android:paddingEnd="6dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
-                android:text="清单"
-                android:textSize="10sp"
+                android:text="@string/checklist_badge"
+                android:textSize="11sp"
                 android:visibility="gone" />
 
             <ImageView
@@ -56,7 +56,7 @@
                 android:layout_width="15dp"
                 android:layout_height="15dp"
                 android:layout_marginStart="4dp"
-                android:contentDescription="置顶"
+                android:contentDescription="@string/pin_note_desc"
                 android:src="@drawable/study_ic_pin"
                 android:visibility="gone" />
         </LinearLayout>
@@ -151,7 +151,7 @@
                 android:paddingEnd="6dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="2dp"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 android:visibility="gone" />
 
             <View
@@ -164,7 +164,7 @@
                 style="@style/StudyCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="10.5sp" />
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -22,6 +22,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 
+import java.util.Objects;
+
 public class TitleEditor extends Activity {
     private EditText title;
     private StudyData.Note saved;
@@ -33,7 +35,7 @@ public class TitleEditor extends Activity {
         setContentView(R.layout.title_editor);
         title = findViewById(R.id.title);
         try {
-            saved = StudyData.loadNote(getContentResolver(), ContentUris.parseId(getIntent().getData()));
+            saved = StudyData.loadNote(getContentResolver(), ContentUris.parseId(Objects.requireNonNull(getIntent().getData())));
             if (saved == null) {
                 StudyUi.message(this, R.string.note_missing);
                 finish();
